@@ -40,11 +40,16 @@ export default async (req) => {
         await store.setJSON(id, { id, a: x.a, d: x.d, t: x.t, e: String(x.e || ""), l: String(x.l), s: String(x.s || ""), st: String(x.st || ""), ts });
         return json({ ok: true });
       }
+      if (/^t\d{10,15}$/.test(id)) {
+        if (!Number.isInteger(x.a) || !Number.isInteger(x.b) || x.a === x.b || !day(x.d) || !["p", "ok", "r"].includes(x.st)) return json({ error: "invalid" }, 400);
+        await store.setJSON(id, { id, a: x.a, b: x.b, d: x.d, st: x.st, ts });
+        return json({ ok: true });
+      }
       return json({ error: "invalid" }, 400);
     }
     if (req.method === "DELETE") {
       const id = new URL(req.url).searchParams.get("id") || "";
-      if (!/^(s\d{10,15}|e\d{5}x\d{1,3}|c\d{5}y(2026|2027)|u\d{5}x\d{1,3})$/.test(id)) return json({ error: "invalid" }, 400);
+      if (!/^(s\d{10,15}|t\d{10,15}|e\d{5}x\d{1,3}|c\d{5}y(2026|2027)|u\d{5}x\d{1,3})$/.test(id)) return json({ error: "invalid" }, 400);
       await store.delete(id);
       return json({ ok: true });
     }
