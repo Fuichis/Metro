@@ -31,7 +31,7 @@ export default async (req) => {
       if (/^c\d{5}y(2026|2027)$/.test(id)) {
         const per = (p) => Array.isArray(p) && p.length >= 2 && day(p[0]) && day(p[1]);
         const okV = Array.isArray(x.v) && x.v.length <= 3 && x.v.every(per);
-        if (!Number.isInteger(x.a) || !/^(G-[1-4]-[A-D]|[1-4])$/.test(String(x.g)) || !okV || !(x.p === null || per(x.p)) || !(x.r === undefined || x.r === null || day(x.r))) return json({ error: "invalid" }, 400);
+        if (!Number.isInteger(x.a) || !/^(G-[1-4]-[A-D]|[1-4]N?)$/.test(String(x.g)) || !okV || !(x.p === null || per(x.p)) || !(x.r === undefined || x.r === null || day(x.r))) return json({ error: "invalid" }, 400);
         await store.setJSON(id, { id, a: x.a, y: Number(id.slice(-4)), g: x.g, v: x.v.map((p) => [p[0], p[1]]), p: x.p === null ? null : [x.p[0], x.p[1]], r: x.r ?? null, ts });
         return json({ ok: true });
       }
